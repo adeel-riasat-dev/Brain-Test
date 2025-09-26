@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personality & Mental Age Quiz</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #121212;
+      color: #f0f0f0;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    h1 {
+      margin: 20px 0;
+      font-size: 2.5rem;
+      color: #00ffcc;
+    }
+    h2 {
+      font-family: 'Courier New', monospace;
+      font-size: 1.5rem;
+      color: #39ff14;
+      margin: 15px 0;
+    }
+    .container {
+      width: 80%;
+      max-width: 600px;
+      background: #1e1e1e;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(0, 255, 204, 0.3);
+    }
+    input, select, button {
+      margin: 10px;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+    input[type="date"], input[type="text"] {
+      background: #000;
+      color: #39ff14;
+      border: 2px solid #39ff14;
+      padding: 8px;
+      border-radius: 5px;
+      width: 80%;
+      text-align: center;
+    }
+    /* Style the calendar picker button */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      background-color: #000;
+      border-radius: 5px;
+      padding: 4px;
+      cursor: pointer;
+    }
+    button {
+      background: #00ffcc;
+      color: #000;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #39ff14;
+    }
+    .footer {
+      margin-top: 20px;
+      font-size: 0.9rem;
+      color: #999;
+    }
+
+    /* Progress bar */
+    .progress-container {
+      width: 100%;
+      background: #333;
+      border-radius: 5px;
+      margin: 15px 0;
+      height: 15px;
+    }
+    .progress-bar {
+      height: 15px;
+      background: #00ffcc;
+      width: 0%;
+      border-radius: 5px;
+      transition: width 0.3s ease;
+    }
+
+    /* Overlay intro animation */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      animation: fadeOut 3s ease forwards;
+      animation-delay: 2.5s;
+    }
+    .overlay h1 {
+      font-size: 8rem;
+      color: #39ff14;
+      animation: zoomIn 2s ease;
+    }
+    @keyframes zoomIn {
+      0% { transform: scale(0.2); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes fadeOut {
+      to { opacity: 0; visibility: hidden; }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay">
+    <h1>Adeel Riasat</h1>
+  </div>
+
+  <div class="container">
+    <h1>Personality & Mental Age Quiz</h1>
+    <h2>Discover Yourself</h2>
+
+    <div id="intro">
+      <input type="text" id="name" placeholder="Enter your name"><br>
+      <input type="text" id="dob" placeholder="DD/MM/YYYY" onfocus="(this.type='date')" onblur="(this.type='text')"><br>
+      <button onclick="startQuiz()">Start</button>
+    </div>
+
+    <div id="quiz" style="display:none;">
+      <div id="zodiac"></div>
+      <div class="progress-container"><div class="progress-bar" id="progress"></div></div>
+      <div id="question"></div>
+      <button id="nextBtn" onclick="nextQuestion()">Next</button>
+    </div>
+
+    <div id="result" style="display:none;"></div>
+
+    <div class="footer">Designed by Adeel Riasat</div>
+  </div>
+
+  <script>
+    const questions = [
+      { q: "Which activity do you enjoy the most?", options: ["Reading", "Sports", "Art", "Gaming"] },
+      { q: "How do you react to stress?", options: ["Stay calm", "Get anxious", "Look for solutions", "Ignore it"] },
+      { q: "Which spirit animal do you connect with?", options: ["Lion", "Dolphin", "Owl", "Dog"] },
+      { q: "What motivates you the most?", options: ["Success", "Happiness", "Knowledge", "Adventure"] },
+      { q: "What type of friends do you prefer?", options: ["Many acquaintances", "A few close ones", "Online buddies", "No preference"] },
+      { q: "How do you express love?", options: ["Through words", "Through actions", "Through gifts", "Through time"] },
+      { q: "What scares you the most?", options: ["Failure", "Loneliness", "Darkness", "Losing loved ones"] },
+      { q: "What makes you happiest?", options: ["Helping others", "Personal success", "Peace & quiet", "Adventures"] }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let userName = "";
+
+    function parseDate(input) {
+      const parts = input.split('/');
+      if (parts.length === 3) {
+        return new Date(parts[2], parts[1]-1, parts[0]);
+      }
+      return new Date(input);
+    }
+
+    function zodiacSign(dateInput) {
+      const d = parseDate(dateInput);
+      const day = d.getDate();
+      const month = d.getMonth() + 1;
+      const zodiacs = [
+        { sign: "Capricorn", range: [[12,22],[1,19]], traits: "Practical and disciplined." },
+        { sign: "Aquarius", range: [[1,20],[2,18]], traits: "Innovative and independent." },
+        { sign: "Pisces", range: [[2,19],[3,20]], traits: "Compassionate and artistic." },
+        { sign: "Aries", range: [[3,21],[4,19]], traits: "Energetic and confident." },
+        { sign: "Taurus", range: [[4,20],[5,20]], traits: "Reliable and patient." },
+        { sign: "Gemini", range: [[5,21],[6,20]], traits: "Adaptable and curious." },
+        { sign: "Cancer", range: [[6,21],[7,22]], traits: "Emotional and caring." },
+        { sign: "Leo", range: [[7,23],[8,22]], traits: "Charismatic and bold." },
+        { sign: "Virgo", range: [[8,23],[9,22]], traits: "Analytical and kind." },
+        { sign: "Libra", range: [[9,23],[10,22]], traits: "Diplomatic and fair." },
+        { sign: "Scorpio", range: [[10,23],[11,21]], traits: "Passionate and resourceful." },
+        { sign: "Sagittarius", range: [[11,22],[12,21]], traits: "Adventurous and optimistic." }
+      ];
+
+      return zodiacs.find(z => 
+        (month === z.range[0][0] && day >= z.range[0][1]) ||
+        (month === z.range[1][0] && day <= z.range[1][1])
+      );
+    }
+
+    function startQuiz() {
+      userName = document.getElementById("name").value;
+      const dob = document.getElementById("dob").value;
+      if (!userName || !dob) return alert("Please enter all details");
+
+      const z = zodiacSign(dob);
+      if (!z) return alert("Invalid date format. Use DD/MM/YYYY.");
+
+      document.getElementById("intro").style.display = "none";
+      document.getElementById("quiz").style.display = "block";
+      document.getElementById("zodiac").innerHTML = `<h2>${userName}, your Zodiac sign is ${z.sign}</h2><p>${z.traits}</p>`;
+
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = questions[currentQuestion];
+      let html = `<p>${q.q}</p>`;
+      q.options.forEach(opt => {
+        html += `<label><input type='radio' name='q${currentQuestion}' value='${opt}'> ${opt}</label><br>`;
+      });
+      document.getElementById("question").innerHTML = html;
+
+      const progress = ((currentQuestion) / questions.length) * 100;
+      document.getElementById("progress").style.width = progress + "%";
+
+      if (currentQuestion === questions.length - 1) {
+        document.getElementById("nextBtn").innerText = "Finish";
+      } else {
+        document.getElementById("nextBtn").innerText = "Next";
+      }
+    }
+
+    function nextQuestion() {
+      const ans = document.querySelector(`input[name='q${currentQuestion}']:checked`);
+      if (ans) score += 20;
+
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      document.getElementById("quiz").style.display = "none";
+      document.getElementById("result").style.display = "block";
+      document.getElementById("progress").style.width = "100%";
+      document.getElementById("result").innerHTML = `<h2>${userName}, your Personality Score: ${score}</h2><p>Your Mental Age: ${20 + score/10}</p>`;
+    }
+  </script>
+</body>
+</html>
